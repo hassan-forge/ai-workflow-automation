@@ -1,0 +1,38 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file: .env
+    environment:
+      RUN_WORKER_INLINE: "false"
+    ports:
+      - "8000:8000"
+    volumes:
+      - automation_data:/srv/backend/var
+
+  # Same image, different command. Scale it with `docker compose up --scale worker=3`:
+  # the claim query hands each run to exactly one worker.
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file: .env
+    command: ["python", "-m", "app.worker"]
+    volumes:
+      - automation_data:/srv/backend/var
+    depends_on:
+      - api
+
+  web:
+    build: web
+    environment:
+      API_URL: http://api:8000
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  automation_data:
