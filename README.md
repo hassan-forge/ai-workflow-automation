@@ -19,6 +19,12 @@ It comes in two parts: a **FastAPI backend** (webhooks, queue, worker, workflows
 
 <sub>Screenshots use the built-in offline model in dry-run mode, so they run with no API key and nothing is sent anywhere. The run on the right is the `flaky_crm` sample: the CRM times out twice, the third try works, and the model call and Slack alert each happen exactly once.</sub>
 
+### Walkthrough
+
+![Walkthrough of the app](docs/walkthrough.gif)
+
+<sub>A 20-second walkthrough: a hot lead goes straight through; the `flaky_crm` sample hits two CRM timeouts, backs off, succeeds on the third try and only then alerts Slack.</sub>
+
 ## Features
 
 - [x] Signed webhooks (HMAC-SHA256 over timestamp and body) with a replay window
