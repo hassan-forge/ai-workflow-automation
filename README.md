@@ -223,6 +223,32 @@ web/
 scripts/send_event.py    Signed sender, standard library only
 ```
 
+## Configuration
+
+Set in the environment or `.env` ([`.env.example`](.env.example)).
+
+| Variable | Default | What it does |
+|---|---|---|
+| `LLM_PROVIDER` | `fake` | `fake` (offline keyword rules) or `openai` |
+| `OPENAI_API_KEY` / `OPENAI_MODEL` | `gpt-4o-mini` | OpenAI credentials and model |
+| `WEBHOOK_SECRET` | `dev-secret-change-me` | Shared secret senders sign with. Change it |
+| `SIGNATURE_TOLERANCE_SECONDS` | `300` | Oldest signed request accepted |
+| `ADMIN_TOKEN` | empty | Required on admin routes when set |
+| `DRY_RUN` | `true` | Record outbound messages instead of sending them |
+| `SLACK_WEBHOOK_URL` / `CRM_WEBHOOK_URL` | | Where alerts and CRM writes go |
+| `MAX_ATTEMPTS` | `5` | Tries before a run is dead-lettered |
+| `BACKOFF_BASE_SECONDS` / `BACKOFF_MAX_SECONDS` | `2` / `300` | Retry delay start and cap |
+| `RUN_WORKER_INLINE` | `true` | Run the worker inside the API process |
+
+## Security
+
+- **Every webhook is signed.** HMAC-SHA256 over the timestamp and the raw body, compared in constant time. A wrong secret, a changed body or a request older than five minutes is rejected with 401.
+- **Replays do nothing.** A resent request is matched by its idempotency key and returns the original run.
+- **Admin routes are separate from webhooks.** Runs, retries and test events need `X-Admin-Token`. The dashboard adds it on its own server, so the token never reaches the browser, and the dashboard proxy only forwards the admin routes.
+- **Nothing leaves the machine by default.** `DRY_RUN=true` stores Slack and CRM messages in the outbox table until you turn it off.
+- **The model decides nothing on its own.** It extracts signals into a fixed schema; scoring, routing and every outbound call are plain code. Inputs are validated with Pydantic before any step runs.
+- **Secrets stay out of git.** `.env` is ignored, and the containers run as a non-root user.
+
 ## What's deliberately not here
 
 - **Postgres.** SQLite keeps the demo to one file. Every query is in `db.py`, and the claim query maps directly onto `SELECT ... FOR UPDATE SKIP LOCKED` when you move.
