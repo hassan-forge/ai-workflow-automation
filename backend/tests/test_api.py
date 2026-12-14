@@ -85,6 +85,22 @@ def test_test_event_retry_and_stats(client, deps):
     assert stats["total"] == 1
 
 
+def test_run_detail_lists_children_after_many_newer_runs(client, deps):
+    parent, _ = deps.db.enqueue("lead_intake", {"n": 0}, "parent", now=1.0)
+    child, _ = deps.db.enqueue(
+        "support_triage", {"n": 1}, "handoff", parent_run_id=parent["id"], now=2.0
+    )
+    # More newer runs than the 200 the runs list returns, so the child is not among the latest.
+    for i in range(205):
+        deps.db.enqueue("lead_intake", {"n": i}, f"later-{i}", now=10.0 + i)
+
+    detail = client.get(f"/runs/{parent['id']}").json()
+    assert detail["children"] == [
+        {"id": child["id"], "workflow": "support_triage", "status": "queued"}
+    ]
+    assert client.get(f"/runs/{child['id']}").json()["children"] == []
+
+
 def test_workflows_lists_steps_and_samples(client):
     wfs = {w["name"]: w for w in client.get("/workflows").json()}
     assert set(wfs) == {"lead_intake", "support_triage"}

@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS runs (
 );
 CREATE INDEX IF NOT EXISTS runs_due ON runs (status, next_run_at);
 CREATE INDEX IF NOT EXISTS runs_created ON runs (created_at);
+CREATE INDEX IF NOT EXISTS runs_parent ON runs (parent_run_id);
 
 CREATE TABLE IF NOT EXISTS steps (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -234,6 +235,15 @@ class Database:
         args.append(limit)
         with self.connect() as conn:
             return [_row(r) for r in conn.execute(sql, args).fetchall()]  # type: ignore[misc]
+
+    def list_children(self, parent_run_id: str) -> list[dict[str, Any]]:
+        """Runs started by another run (a hand-off), oldest first. Not limited to recent runs."""
+        with self.connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM runs WHERE parent_run_id = ? ORDER BY created_at",
+                (parent_run_id,),
+            ).fetchall()
+        return [_row(r) for r in rows]  # type: ignore[misc]
 
     def stats(self, since: float) -> dict[str, Any]:
         with self.connect() as conn:

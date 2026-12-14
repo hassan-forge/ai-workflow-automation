@@ -41,7 +41,7 @@ It comes in two parts: a **FastAPI backend** (webhooks, queue, worker, workflows
 - [x] Slack Block Kit messages and a CRM webhook that works with HubSpot, Zapier, n8n or your own API
 - [x] Dry-run mode that records every outbound message instead of sending it
 - [x] Next.js dashboard with live run status, step history, outbound messages and retry
-- [x] 44 tests, ruff, CI, Docker Compose with a separately scalable worker
+- [x] 45 tests, ruff, CI, Docker Compose with a separately scalable worker
 
 ## How it works
 
@@ -194,7 +194,7 @@ Admin routes check the `X-Admin-Token` header when `ADMIN_TOKEN` is set. The das
 cd backend && pytest
 ```
 
-44 tests, no network and no sleeping (the runner takes an injectable clock). They cover signature checks including replay with a fresh timestamp, idempotent enqueue, backoff maths, resume after a transient failure, giving up after the last attempt, permanent errors, skips, conditional steps, replay of a dead letter, lease recovery, and both workflows end to end through the API.
+45 tests, no network and no sleeping (the runner takes an injectable clock). They cover signature checks including replay with a fresh timestamp, idempotent enqueue, backoff maths, resume after a transient failure, giving up after the last attempt, permanent errors, skips, conditional steps, replay of a dead letter, lease recovery, hand-off child runs on the run detail, and both workflows end to end through the API.
 
 ## Project layout
 

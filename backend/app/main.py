@@ -137,7 +137,7 @@ def create_app(settings: Settings | None = None, deps: Deps | None = None) -> Fa
         run = deps.db.get_run(run_id)
         if run is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "run not found")
-        children = [r for r in deps.db.list_runs(limit=200) if r.get("parent_run_id") == run_id]
+        children = deps.db.list_children(run_id)
         return {
             **run,
             "steps": deps.db.list_steps(run_id),
